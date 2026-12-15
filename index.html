@@ -72,10 +72,24 @@
       flex-direction: column;
     }
 
-    .theme-toggle-container {
+    .top-controls {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 15px;
+    }
+
+    .profile-indicator {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: var(--card-bg);
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .theme-btn {
@@ -306,7 +320,49 @@
     .modal-content p {
       color: var(--text-sub);
       font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .profile-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
       margin-bottom: 22px;
+    }
+
+    .profile-card-option {
+      background: var(--bg-main);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 15px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .profile-card-option:hover, .profile-card-option.selected {
+      border-color: var(--primary);
+      background: var(--badge-bg);
+      transform: translateY(-2px);
+    }
+
+    .profile-card-option .emoji {
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .profile-card-option .title {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 0.95rem;
+      display: block;
+    }
+
+    .profile-card-option .desc {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      display: block;
+      margin-top: 3px;
     }
 
     .modal-btn {
@@ -332,8 +388,11 @@
 <body>
 
 <div class="container">
-  <!-- Botón de Modo Nocturno -->
-  <div class="theme-toggle-container">
+  <!-- Controles Superiores: Perfil Activo y Modo Nocturno -->
+  <div class="top-controls">
+    <div class="profile-indicator" id="profileIndicator" title="Cambiar perfil" onclick="reopenModal()" style="cursor: pointer;">
+      <span id="indicatorIcon">👶</span> <span id="indicatorText">Perfil: Niño</span>
+    </div>
     <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">
       <span id="themeIcon">🌙</span> <span id="themeText">Modo Nocturno</span>
     </button>
@@ -342,7 +401,7 @@
   <header>
     <div class="header-title">
       <h1>⚡ DulyLab</h1>
-      <p>Laboratorio Virtual de Física General</p>
+      <p id="headerSubtitle">Laboratorio Virtual de Física General</p>
     </div>
   </header>
 
@@ -356,8 +415,8 @@
     <a href="primero.html" class="card">
       <div>
         <span class="badge">Simulador 1</span>
-        <h3>Componentes Rectangulares</h3>
-        <p>Análisis de fuerzas, vectores y descomposición cartesiana en el plano 2D.</p>
+        <h3 class="card-title-1">Componentes Rectangulares</h3>
+        <p class="card-desc-1">Análisis de fuerzas, vectores y descomposición cartesiana en el plano 2D.</p>
       </div>
       <span class="card-link">Abrir Simulador ➔</span>
     </a>
@@ -365,8 +424,8 @@
     <a href="segundo.html" class="card secondary-badge">
       <div>
         <span class="badge">Simulador 2</span>
-        <h3>Suma de Fuerzas</h3>
-        <p>Cálculo analítico y gráfico de la fuerza resultante en sistemas coplanares.</p>
+        <h3 class="card-title-2">Suma de Fuerzas</h3>
+        <p class="card-desc-2">Cálculo analítico y gráfico de la fuerza resultante en sistemas coplanares.</p>
       </div>
       <span class="card-link" style="color: var(--accent);">Abrir Simulador ➔</span>
     </a>
@@ -382,8 +441,8 @@
     <a href="mru.html" class="card">
       <div>
         <span class="badge">Simulador 3</span>
-        <h3>Movimiento Rectilíneo Uniforme (MRU)</h3>
-        <p>Estudio de la velocidad constante, distancia y tiempo en trayectorias en línea recta.</p>
+        <h3 class="card-title-3">Movimiento Rectilíneo Uniforme (MRU)</h3>
+        <p class="card-desc-3">Estudio de la velocidad constante, distancia y tiempo en trayectorias en línea recta.</p>
       </div>
       <span class="card-link">Abrir Simulador ➔</span>
     </a>
@@ -391,8 +450,8 @@
     <a href="mrua.html" class="card secondary-badge">
       <div>
         <span class="badge">Simulador 4</span>
-        <h3>Movimiento Rectilíneo Uniforme Acelerado (MRUA)</h3>
-        <p>Estudio de la aceleración, velocidad variable y desplazamiento rectilíneo.</p>
+        <h3 class="card-title-4">Movimiento Rectilíneo Uniforme Acelerado (MRUA)</h3>
+        <p class="card-desc-4">Estudio de la aceleración, velocidad variable y desplazamiento rectilíneo.</p>
       </div>
       <span class="card-link" style="color: var(--accent);">Abrir Simulador ➔</span>
     </a>
@@ -400,8 +459,8 @@
     <a href="tiro.html" class="card">
       <div>
         <span class="badge">Simulador 5</span>
-        <h3>Tiro Parabólico</h3>
-        <p>Análisis de componentes, tiempo de vuelo, altura máxima y alcance horizontal con timeline analítico.</p>
+        <h3 class="card-title-5">Tiro Parabólico</h3>
+        <p class="card-desc-5">Análisis de componentes, tiempo de vuelo, altura máxima y alcance horizontal con timeline analítico.</p>
       </div>
       <span class="card-link">Abrir Simulador ➔</span>
     </a>
@@ -429,16 +488,27 @@
   </footer>
 </div>
 
+<!-- Modal de Bienvenida y Selección de Perfil -->
 <div class="modal-overlay" id="welcomeModal">
   <div class="modal-content">
-    <div class="modal-avatar">👋</div>
+    <div class="modal-avatar">⚡</div>
     <h2>¡Bienvenido a DulyLab!</h2>
-    <p>
-      Hola, te doy la bienvenida a mi laboratorio virtual de Física General.
-      <br><br>
-      <strong>¡Espero que sea de mucha ayuda!</strong>
-    </p>
-    <button class="modal-btn" onclick="closeModal()">¡Entendido, empezar!</button>
+    <p>Selecciona cómo prefieres explorar el laboratorio para adaptar las explicaciones a tu nivel:</p>
+    
+    <div class="profile-options">
+      <div class="profile-card-option" id="optKid" onclick="selectProfile('kid')">
+        <span class="emoji">🧒</span>
+        <span class="title">Niño</span>
+        <span class="desc">Explicaciones súper fáciles y divertidas</span>
+      </div>
+      <div class="profile-card-option" id="optStudent" onclick="selectProfile('student')">
+        <span class="emoji">🎓</span>
+        <span class="title">Estudiante 14+</span>
+        <span class="desc">Enfoque analítico y académico</span>
+      </div>
+    </div>
+
+    <button class="modal-btn" id="startBtn" onclick="confirmProfile()" disabled>¡Comenzar!</button>
   </div>
 </div>
 
@@ -446,6 +516,8 @@
   if (localStorage.getItem('dulyLabTheme') === 'dark') {
     updateThemeButton('dark');
   }
+
+  let selectedProfile = localStorage.getItem('dulyLabProfile') || null;
 
   function toggleTheme() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -473,13 +545,72 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-      document.getElementById('welcomeModal').classList.add('active');
-    }, 300);
+    if (!selectedProfile) {
+      setTimeout(() => {
+        document.getElementById('welcomeModal').classList.add('active');
+      }, 300);
+    } else {
+      applyProfileText(selectedProfile);
+    }
   });
 
-  function closeModal() {
+  function selectProfile(profile) {
+    selectedProfile = profile;
+    document.getElementById('optKid').classList.remove('selected');
+    document.getElementById('optStudent').classList.remove('selected');
+    
+    if (profile === 'kid') {
+      document.getElementById('optKid').classList.add('selected');
+    } else {
+      document.getElementById('optStudent').classList.add('selected');
+    }
+    document.getElementById('startBtn').removeAttribute('disabled');
+  }
+
+  function confirmProfile() {
+    if (!selectedProfile) return;
+    localStorage.setItem('dulyLabProfile', selectedProfile);
+    applyProfileText(selectedProfile);
     document.getElementById('welcomeModal').classList.remove('active');
+  }
+
+  function reopenModal() {
+    document.getElementById('welcomeModal').classList.add('active');
+    if (selectedProfile) {
+      selectProfile(selectedProfile);
+    }
+  }
+
+  function applyProfileText(profile) {
+    const indicatorIcon = document.getElementById('indicatorIcon');
+    const indicatorText = document.getElementById('indicatorText');
+    
+    const sub = document.getElementById('headerSubtitle');
+    const desc1 = document.querySelector('.card-desc-1');
+    const desc2 = document.querySelector('.card-desc-2');
+    const desc3 = document.querySelector('.card-desc-3');
+    const desc4 = document.querySelector('.card-desc-4');
+    const desc5 = document.querySelector('.card-desc-5');
+
+    if (profile === 'kid') {
+      indicatorIcon.textContent = '🧒';
+      indicatorText.textContent = 'Perfil: Niño';
+      sub.textContent = '¡Aprende física jugando y descubriendo cómo funciona el mundo!';
+      desc1.textContent = 'Descubre cómo se separan las fuerzas en un mapa plano de forma muy sencilla.';
+      desc2.textContent = 'Aprende a sumar fuerzas para saber hacia dónde se moverán las cosas.';
+      desc3.textContent = 'Imagina un carrito que viaja a la misma velocidad sin detenerse.';
+      desc4.textContent = '¡Acelera a fondo! Descubre qué pasa cuando la velocidad cambia rápidamente.';
+      desc5.textContent = 'Lanza objetos por el aire y observa la divertida curva que dibujan al caer.';
+    } else {
+      indicatorIcon.textContent = '🎓';
+      indicatorText.textContent = 'Perfil: Estudiante (14+)';
+      sub.textContent = 'Laboratorio Virtual de Física General';
+      desc1.textContent = 'Análisis de fuerzas, vectores y descomposición cartesiana en el plano 2D.';
+      desc2.textContent = 'Cálculo analítico y gráfico de la fuerza resultante en sistemas coplanares.';
+      desc3.textContent = 'Estudio de la velocidad constante, distancia y tiempo en trayectorias en línea recta.';
+      desc4.textContent = 'Estudio de la aceleración, velocidad variable y desplazamiento rectilíneo.';
+      desc5.textContent = 'Análisis de componentes, tiempo de vuelo, altura máxima y alcance horizontal con timeline analítico.';
+    }
   }
 </script>
 
