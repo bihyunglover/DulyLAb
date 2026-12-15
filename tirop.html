@@ -777,25 +777,28 @@
         </div>
 
         <div class="sim-charts-bottom">
-            <div class="chart-card">
+            <div class="chart-card" onclick="abrirZoom('chart0')">
                 <h5>Trayectoria (Y vs X)</h5>
-                <svg class="live-svg" viewBox="0 0 220 130">
+                <svg class="live-svg" id="chartYx" viewBox="0 0 220 130">
                     <line x1="25" y1="110" x2="205" y2="110" stroke="#475569" stroke-width="2"/>
                     <line x1="25" y1="15" x2="25" y2="110" stroke="#475569" stroke-width="2"/>
+                    <polyline id="lineYx" points="" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </div>
-            <div class="chart-card">
+            <div class="chart-card" onclick="abrirZoom('chart1')">
                 <h5>Velocidad Horizontal (vx vs t)</h5>
-                <svg class="live-svg" viewBox="0 0 220 130">
+                <svg class="live-svg" id="chartVxt" viewBox="0 0 220 130">
                     <line x1="25" y1="110" x2="205" y2="110" stroke="#475569" stroke-width="2"/>
                     <line x1="25" y1="15" x2="25" y2="110" stroke="#475569" stroke-width="2"/>
+                    <polyline id="lineVxt" points="" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </div>
-            <div class="chart-card">
+            <div class="chart-card" onclick="abrirZoom('chart2')">
                 <h5>Velocidad Vertical (vy vs t)</h5>
-                <svg class="live-svg" viewBox="0 0 220 130">
+                <svg class="live-svg" id="chartVyt" viewBox="0 0 220 130">
                     <line x1="25" y1="110" x2="205" y2="110" stroke="#475569" stroke-width="2"/>
                     <line x1="25" y1="15" x2="25" y2="110" stroke="#475569" stroke-width="2"/>
+                    <polyline id="lineVyt" points="" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </div>
         </div>
@@ -939,6 +942,45 @@
     let elapsedPaused = 0;
     let registrosSimulacion = [];
 
+    // Puntos acumulados para las gráficas inferiores
+    let ptsYx = [];
+    let ptsVxt = [];
+    let ptsVyt = [];
+
+    function actualizarGraficas(t, x, y, vx, vy, tVuelo, hMax, xMax, v0y) {
+        const plotLeft = 25;
+        const plotRight = 205;
+        const plotTop = 15;
+        const plotBottom = 110;
+        const plotWidth = plotRight - plotLeft;
+        const plotHeight = plotBottom - plotTop;
+
+        const safeXMax = Math.max(xMax, 1);
+        const safeHMax = Math.max(hMax, 1);
+        const safeTVuelo = Math.max(tVuelo, 0.1);
+        const maxVyAbs = Math.max(Math.abs(v0y), 1);
+
+        // 1. Y vs X
+        const gx = plotLeft + (x / safeXMax) * plotWidth;
+        const gy = plotBottom - (y / safeHMax) * plotHeight;
+        ptsYx.push(`${gx.toFixed(1)},${gy.toFixed(1)}`);
+        document.getElementById('lineYx').setAttribute('points', ptsYx.join(' '));
+
+        // 2. vx vs t
+        const tx = plotLeft + (t / safeTVuelo) * plotWidth;
+        const vMaxRef = Math.max(vx, maxVyAbs, 1);
+        const vyx = plotBottom - (vx / vMaxRef) * plotHeight;
+        ptsVxt.push(`${tx.toFixed(1)},${vyx.toFixed(1)}`);
+        document.getElementById('lineVxt').setAttribute('points', ptsVxt.join(' '));
+
+        // 3. vy vs t (centrada en y = 62.5 para mostrar positivos y negativos)
+        const midY = (plotTop + plotBottom) / 2;
+        const halfH = plotHeight / 2;
+        const vyy = midY - (vy / maxVyAbs) * halfH;
+        ptsVyt.push(`${tx.toFixed(1)},${vyy.toFixed(1)}`);
+        document.getElementById('lineVyt').setAttribute('points', ptsVyt.join(' '));
+    }
+
     function prepararSimulacion() {
         if (isPaused) {
             isPaused = false;
@@ -1027,6 +1069,8 @@
             pathD += ` L ${px} ${py}`;
             document.getElementById('pathTrail').setAttribute('d', pathD);
 
+            actualizarGraficas(t, x, y, vx, vy, tVuelo, hMax, xMax, v0y);
+
             if (Math.random() < 0.2 || t === tVuelo) {
                 registrosSimulacion.push({ t: t.toFixed(2), x: x.toFixed(2), y: y.toFixed(2), vx: vx.toFixed(2), vy: vy.toFixed(2) });
                 if (liveBody.querySelector('td') && liveBody.querySelector('td').colSpan === 3) {
@@ -1053,6 +1097,12 @@
     function reiniciarSim() {
         if (animId) cancelAnimationFrame(animId);
         isPaused = false;
+        ptsYx = [];
+        ptsVxt = [];
+        ptsVyt = [];
+        document.getElementById('lineYx').setAttribute('points', '');
+        document.getElementById('lineVxt').setAttribute('points', '');
+        document.getElementById('lineVyt').setAttribute('points', '');
         document.getElementById('countdownOverlay').classList.remove('active');
         document.getElementById('projectile').style.left = '30px';
         document.getElementById('projectile').style.bottom = '25px';
@@ -1087,11 +1137,20 @@
         const modal = document.getElementById('zoomModal');
         const container = document.getElementById('modalBodyContainer');
         container.innerHTML = '';
-        let clone = document.querySelector('.viewport-box').cloneNode(true);
+        let sourceEl = document.querySelector('.viewport-box');
+        if (tipo === 'chart0') sourceEl = document.querySelectorAll('.chart-card')[0];
+        if (tipo === 'chart1') sourceEl = document.querySelectorAll('.chart-card')[1];
+        if (tipo === 'chart2') sourceEl = document.querySelectorAll('.chart-card')[2];
+
+        let clone = sourceEl.cloneNode(true);
         clone.style.width = '100%';
         clone.style.height = '100%';
         let hint = clone.querySelector('.zoom-hint');
         if(hint) hint.remove();
+        let svg = clone.querySelector('svg');
+        if (svg) {
+            svg.style.height = '80%';
+        }
         container.appendChild(clone);
         modal.classList.add('active');
     }
